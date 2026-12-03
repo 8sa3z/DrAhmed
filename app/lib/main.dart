@@ -9,6 +9,7 @@ import 'core/device.dart';
 import 'core/providers.dart';
 import 'core/router.dart';
 import 'core/theme.dart';
+import 'widgets/logo_intro.dart';
 import 'widgets/session_guard.dart';
 
 Future<void> main() async {
@@ -50,7 +51,7 @@ class ClinicApp extends ConsumerWidget {
       routerConfig: router,
       builder: (context, child) => Directionality(
         textDirection: TextDirection.rtl,
-        child: SessionGuard(child: child ?? const SizedBox()),
+        child: IntroOverlay(child: SessionGuard(child: child ?? const SizedBox())),
       ),
     );
   }

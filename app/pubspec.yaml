@@ -76,8 +76,12 @@ flutter:
   assets:
     - assets/images/logo.png
     - assets/images/logo_small.png
+    - assets/images/intro_logo.webp
     - assets/fonts/pdf/
   fonts:
+    - family: Zain
+      fonts:
+        - asset: assets/fonts/Zain.ttf
     - family: Cairo
       fonts:
         - asset: assets/fonts/Cairo-400.ttf
@@ -109,12 +113,12 @@ flutter_launcher_icons:
     theme_color: "#055B5C"
 
 flutter_native_splash:
-  color: "#F4F1F7"
-  image: assets/images/splash_logo.png
-  color_dark: "#055B5C"
-  image_dark: assets/images/splash_logo.png
+  # شاشة لون فقط؛ بعدها يشتغل الإنترو المتحرك (lib/widgets/logo_intro.dart)
+  color: "#042F31"
+  color_dark: "#042F31"
   android_12:
-    color: "#055B5C"
-    image: assets/images/app_icon_foreground.png
-    color_dark: "#055B5C"
-  web: true
+    color: "#042F31"
+    color_dark: "#042F31"
+    image: assets/images/splash_blank.png
+    image_dark: assets/images/splash_blank.png
+  web: false
