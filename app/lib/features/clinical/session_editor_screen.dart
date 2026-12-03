@@ -102,7 +102,7 @@ class _SessionFormState extends ConsumerState<_SessionForm> {
   bool _bookNext = false;
   late DateTime _nextDate;
   TimeOfDay _nextTime = const TimeOfDay(hour: 16, minute: 0);
-  AppointmentType _nextType = AppointmentType.adjustment;
+  AppointmentType _nextType = AppointmentType.bonding;
   bool _busy = false;
 
   bool get _isNew => widget.existing == null;
@@ -147,14 +147,6 @@ class _SessionFormState extends ConsumerState<_SessionForm> {
           : cur;
       _doctorId = me.isDoctor ? me.id : (doctors.isNotEmpty ? doctors.first.id : null);
       _assistantId = me.isAssistant ? me.id : null;
-      // نسخ السلك والمطاط من الجلسة السابقة (غالباً لا تتغير)
-      final prev = widget.previous;
-      if (prev != null) {
-        for (final w in prev.wires) {
-          _wires[w.jaw] = WireEntry(jaw: w.jaw, material: w.material, shape: w.shape, size: w.size);
-        }
-        _elastics.addAll(prev.elastics.map((x) => ElasticEntry.fromJson(x.toJson())));
-      }
       _bookNext = widget.patient.nextAppointmentAt == null;
     }
     _nextDate = _date.add(const Duration(days: 28));
@@ -213,36 +205,6 @@ class _SessionFormState extends ConsumerState<_SessionForm> {
         _toothNote.remove(tooth);
       } else {
         _toothNote[tooth] = res.$2.trim();
-      }
-    });
-  }
-
-  /// تطبيق حالة على مجموعة أسنان دفعة واحدة (مثلاً تركيب براكتات لكل الأسنان من 5 إلى 5)
-  Future<void> _bulkBond() async {
-    final jaw = await showDialog<String>(
-      context: context,
-      builder: (c) => SimpleDialog(
-        title: const Text('تركيب براكتات دفعة واحدة'),
-        children: [
-          for (final e in const {
-            'upper': 'الفك العلوي (15 إلى 25)',
-            'lower': 'الفك السفلي (45 إلى 35)',
-            'both': 'الفكين',
-          }.entries)
-            SimpleDialogOption(onPressed: () => Navigator.pop(c, e.key), child: Text(e.value)),
-        ],
-      ),
-    );
-    if (jaw == null) return;
-    final upper = [15, 14, 13, 12, 11, 21, 22, 23, 24, 25];
-    final lower = [45, 44, 43, 42, 41, 31, 32, 33, 34, 35];
-    final teeth = [if (jaw != 'lower') ...upper, if (jaw != 'upper') ...lower];
-    setState(() {
-      for (final t in teeth) {
-        final cur = _displayStatus[t];
-        if (cur == null || cur == ToothStatus.bracketRemoved || cur == ToothStatus.bracketDebonded) {
-          _toothChange[t] = ToothStatus.bracketBonded;
-        }
       }
     });
   }
@@ -440,49 +402,9 @@ class _SessionFormState extends ConsumerState<_SessionForm> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                // ---------------- الأسلاك
-                SectionCard(
-                  title: 'السلك',
-                  icon: Icons.linear_scale,
-                  child: Column(
-                    children: [
-                      for (final jaw in const ['upper', 'lower'])
-                        _WireEditor(jaw: jaw, wire: _wires[jaw], onChanged: (w) => setState(() => _wires[jaw] = w)),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                // ---------------- المطاطات
-                SectionCard(
-                  title: 'المطاطات',
-                  icon: Icons.all_inclusive,
-                  trailing: TextButton.icon(
-                    onPressed: () => setState(
-                      () => _elastics.add(
-                        ElasticEntry(type: 'Class II', instructions: ClinicalOptions.defaultInstructions),
-                      ),
-                    ),
-                    icon: const Icon(Icons.add, size: 18),
-                    label: const Text('إضافة'),
-                  ),
-                  child: _elastics.isEmpty
-                      ? Text('لا توجد مطاطات', style: TextStyle(color: t.colorScheme.outline))
-                      : Column(
-                          children: [
-                            for (var i = 0; i < _elastics.length; i++)
-                              _ElasticEditor(
-                                key: ObjectKey(_elastics[i]),
-                                entry: _elastics[i],
-                                onRemove: () => setState(() => _elastics.removeAt(i)),
-                                onChanged: () => setState(() {}),
-                              ),
-                          ],
-                        ),
-                ),
-                const SizedBox(height: 12),
                 // ---------------- الإجراءات
                 SectionCard(
-                  title: 'الإجراءات والتعديلات',
+                  title: 'الإجراءات بهاي الجلسة',
                   icon: Icons.handyman_outlined,
                   child: Wrap(
                     spacing: 8,
@@ -513,11 +435,6 @@ class _SessionFormState extends ConsumerState<_SessionForm> {
                 SectionCard(
                   title: 'مخطط الأسنان',
                   icon: Icons.grid_view,
-                  trailing: TextButton.icon(
-                    onPressed: _bulkBond,
-                    icon: const Icon(Icons.done_all, size: 18),
-                    label: const Text('تركيب دفعة واحدة'),
-                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -685,8 +602,9 @@ class _SessionFormState extends ConsumerState<_SessionForm> {
                             spacing: 8,
                             children: [
                               for (final ty in const [
-                                AppointmentType.adjustment,
+                                AppointmentType.bonding,
                                 AppointmentType.followUp,
+                                AppointmentType.adjustment,
                                 AppointmentType.debonding,
                               ])
                                 ChoiceChip(
@@ -703,219 +621,6 @@ class _SessionFormState extends ConsumerState<_SessionForm> {
                 const SizedBox(height: 24),
               ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _WireEditor extends StatefulWidget {
-  const _WireEditor({required this.jaw, required this.wire, required this.onChanged});
-  final String jaw;
-  final WireEntry? wire;
-  final ValueChanged<WireEntry?> onChanged;
-  @override
-  State<_WireEditor> createState() => _WireEditorState();
-}
-
-class _WireEditorState extends State<_WireEditor> {
-  late final _material = TextEditingController(text: widget.wire?.material ?? '');
-  late final _size = TextEditingController(text: widget.wire?.size ?? '');
-
-  void _emit({String? shape}) {
-    final w = widget.wire;
-    if (w == null) return;
-    widget.onChanged(WireEntry(jaw: widget.jaw, material: _material.text, shape: shape ?? w.shape, size: _size.text));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    final w = widget.wire;
-    final sizes = (w?.shape ?? 'round') == 'round' ? ClinicalOptions.roundSizes : ClinicalOptions.rectSizes;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(widget.jaw == 'upper' ? 'الفك العلوي' : 'الفك السفلي', style: t.textTheme.titleSmall),
-            subtitle: w == null ? const Text('بدون سلك') : Text(w.summary),
-            value: w != null,
-            onChanged: (v) {
-              if (v) {
-                _material.text = _material.text.isEmpty ? 'NiTi' : _material.text;
-                _size.text = _size.text.isEmpty ? '0.014' : _size.text;
-                widget.onChanged(
-                  WireEntry(jaw: widget.jaw, material: _material.text, shape: 'round', size: _size.text),
-                );
-              } else {
-                widget.onChanged(null);
-              }
-            },
-          ),
-          if (w != null) ...[
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final m in ClinicalOptions.wireMaterials)
-                  ChoiceChip(
-                    label: Text(m),
-                    selected: _material.text == m,
-                    onSelected: (_) {
-                      _material.text = m;
-                      _emit();
-                    },
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _material,
-              textDirection: TextDirection.ltr,
-              decoration: const InputDecoration(labelText: 'نوع السلك (أو اكتب نوعاً آخر)', isDense: true),
-              onChanged: (_) => _emit(),
-            ),
-            const SizedBox(height: 8),
-            SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'round', label: Text('دائري')),
-                ButtonSegment(value: 'rectangular', label: Text('مستطيل')),
-              ],
-              selected: {w.shape},
-              onSelectionChanged: (s) {
-                _size.text = s.first == 'round' ? '0.016' : '0.016×0.022';
-                _emit(shape: s.first);
-              },
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final sz in sizes)
-                  ChoiceChip(
-                    label: Text(sz, textDirection: TextDirection.ltr),
-                    selected: _size.text == sz,
-                    onSelected: (_) {
-                      _size.text = sz;
-                      _emit();
-                    },
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _size,
-              textDirection: TextDirection.ltr,
-              decoration: const InputDecoration(labelText: 'المقاس', isDense: true),
-              onChanged: (_) => _emit(),
-            ),
-            const Divider(height: 24),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _ElasticEditor extends StatefulWidget {
-  const _ElasticEditor({super.key, required this.entry, required this.onRemove, required this.onChanged});
-  final ElasticEntry entry;
-  final VoidCallback onRemove;
-  final VoidCallback onChanged;
-  @override
-  State<_ElasticEditor> createState() => _ElasticEditorState();
-}
-
-class _ElasticEditorState extends State<_ElasticEditor> {
-  late final _placement = TextEditingController(text: widget.entry.placement ?? '');
-  late final _instructions = TextEditingController(text: widget.entry.instructions ?? '');
-
-  @override
-  Widget build(BuildContext context) {
-    final e = widget.entry;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        border: Border.all(color: Theme.of(context).dividerColor),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              const Text('النوع', style: TextStyle(fontWeight: FontWeight.w700)),
-              const Spacer(),
-              IconButton(tooltip: 'حذف', onPressed: widget.onRemove, icon: const Icon(Icons.delete_outline)),
-            ],
-          ),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final ty in ClinicalOptions.elasticTypes)
-                ChoiceChip(
-                  label: Text(ty),
-                  selected: e.type == ty,
-                  onSelected: (_) => setState(() {
-                    e.type = ty;
-                    widget.onChanged();
-                  }),
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          const Text('المقاس', style: TextStyle(fontWeight: FontWeight.w700)),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final s in ClinicalOptions.elasticSizes)
-                ChoiceChip(
-                  label: Text(s, textDirection: TextDirection.ltr),
-                  selected: e.size == s,
-                  onSelected: (sel) => setState(() {
-                    e.size = sel ? s : null;
-                    widget.onChanged();
-                  }),
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          const Text('القوة', style: TextStyle(fontWeight: FontWeight.w700)),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final f in ClinicalOptions.elasticForces)
-                ChoiceChip(
-                  label: Text(f),
-                  selected: e.force == f,
-                  onSelected: (sel) => setState(() {
-                    e.force = sel ? f : null;
-                    widget.onChanged();
-                  }),
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _placement,
-            decoration: const InputDecoration(labelText: 'مكان التركيب', hintText: 'مثال: من 13 إلى 46', isDense: true),
-            onChanged: (v) => e.placement = v,
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _instructions,
-            maxLines: 2,
-            decoration: const InputDecoration(labelText: 'تعليمات الاستخدام للمريض', isDense: true),
-            onChanged: (v) => e.instructions = v,
           ),
         ],
       ),

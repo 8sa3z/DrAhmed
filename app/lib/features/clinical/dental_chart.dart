@@ -194,7 +194,7 @@ class ChartLegend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final items = ToothStatus.values.where((s) => only == null || only!.contains(s)).toList();
+    final items = ToothStatus.current.where((s) => only == null || only!.contains(s)).toList();
     return Wrap(
       spacing: 12,
       runSpacing: 6,

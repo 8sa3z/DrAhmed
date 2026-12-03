@@ -15,17 +15,17 @@ create or replace function pg_temp.expect(p_cond boolean, p_label text) returns 
 begin if p_cond then raise notice 'PASS: %', p_label; else raise exception 'FAIL: %', p_label; end if; end $$;
 
 select pg_temp.as_user('sec@test');
-select pg_temp.expect((select count(*) from treatment_stages) = 8, 'staff can read stages');
+select pg_temp.expect((select count(*) from treatment_stages) = 5, 'staff can read stages');
 select pg_temp.expect_error($$select add_stage('مرحلة جديدة')$$, 'secretary cannot add stage');
 reset role;
 
 select pg_temp.as_user('doctor@test');
 select add_stage('تنظيف وتلميع', 3);
 select pg_temp.expect((select sort_order from treatment_stages where name = 'تنظيف وتلميع') = 3, 'new stage inserted at position 3');
-select pg_temp.expect((select sort_order from treatment_stages where name = 'خطة العلاج والموافقة') = 4, 'following stages shifted');
+select pg_temp.expect((select sort_order from treatment_stages where name = 'قيد العلاج') = 4, 'following stages shifted');
 select add_stage('مراجعة سنوية');
 select pg_temp.expect((select sort_order from treatment_stages where name = 'مراجعة سنوية') < (select sort_order from treatment_stages where kind = 'final'), 'default position is before the final stage');
-select pg_temp.expect_error($$select add_stage('استشارة وفحص')$$, 'duplicate name rejected');
+select pg_temp.expect_error($$select add_stage('كشف واستشارة')$$, 'duplicate name rejected');
 select reorder_stages((select array_agg(id order by case when name = 'تنظيف وتلميع' then 0 else sort_order end) from treatment_stages));
 select pg_temp.expect((select name from treatment_stages order by sort_order limit 1) = 'تنظيف وتلميع', 'reorder moves stage to first');
 select pg_temp.expect_error($$select reorder_stages(array[1,2]::smallint[])$$, 'incomplete reorder rejected');

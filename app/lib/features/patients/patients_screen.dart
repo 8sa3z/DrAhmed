@@ -89,14 +89,6 @@ class _PatientsScreenState extends ConsumerState<PatientsScreen> {
                     onChanged: (v) => setState(() => _filter = _filter.copyWith(stage: () => v)),
                   ),
                   const SizedBox(width: 8),
-                  _FilterMenu<ApplianceType>(
-                    label: 'نوع التقويم',
-                    value: _filter.appliance,
-                    display: (v) => v.label,
-                    items: ApplianceType.values,
-                    onChanged: (v) => setState(() => _filter = _filter.copyWith(appliance: () => v)),
-                  ),
-                  const SizedBox(width: 8),
                   _FilterMenu<PaymentState>(
                     label: 'حالة الدفع',
                     value: _filter.paymentState,
@@ -253,7 +245,7 @@ class PatientCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${TreatmentStage.name(p.stage)}${p.applianceType != null ? ' · ${p.applianceType!.label}' : ''}',
+                          TreatmentStage.name(p.stage),
                           style: t.textTheme.bodySmall,
                         ),
                         const SizedBox(height: 4),

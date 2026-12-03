@@ -42,7 +42,6 @@ enum JawType {
   final String label;
 }
 
-/// مراحل التقويم الثمانية
 /// مرحلة علاج (من جدول treatment_stages — الطبيب يضيف ويرتب من الإعدادات)
 class StageInfo {
   const StageInfo(this.id, this.name, this.order, {this.kind = 'normal', this.active = true});
@@ -64,14 +63,11 @@ class StageInfo {
 /// قائمة المراحل الحالية (تتحدث من قاعدة البيانات بعد الدخول، وقبلها القيم الافتراضية)
 class TreatmentStage {
   static const _defaults = <StageInfo>[
-    StageInfo(1, 'استشارة وفحص', 1),
-    StageInfo(2, 'الطبعات والأشعة والصور', 2),
-    StageInfo(3, 'خطة العلاج والموافقة', 3),
-    StageInfo(4, 'تركيب التقويم', 4),
-    StageInfo(5, 'جلسات الشد والمتابعة', 5, kind: 'adjustment'),
-    StageInfo(6, 'فك التقويم', 6),
-    StageInfo(7, 'تركيب المثبت', 7),
-    StageInfo(8, 'متابعة ما بعد العلاج', 8, kind: 'final'),
+    StageInfo(1, 'كشف واستشارة', 1),
+    StageInfo(2, 'خطة العلاج', 2),
+    StageInfo(3, 'قيد العلاج', 3),
+    StageInfo(4, 'مراجعة', 4),
+    StageInfo(5, 'مكتمل', 5, kind: 'final'),
   ];
   static List<StageInfo> _all = _defaults;
 
@@ -109,12 +105,13 @@ class TreatmentStage {
 }
 
 enum AppointmentType {
-  consultation('استشارة', Icons.chat_bubble_outline),
-  bonding('تركيب', Icons.build_circle_outlined),
-  adjustment('شد', Icons.tune),
+  // القيم الداخلية بقيت من النسخة الأصلية؛ المعروض هو المهم
+  consultation('كشف', Icons.chat_bubble_outline),
+  bonding('جلسة علاج', Icons.medical_services_outlined),
+  adjustment('تنظيف', Icons.cleaning_services_outlined),
   emergency('طوارئ', Icons.warning_amber_rounded),
-  debonding('فك', Icons.layers_clear_outlined),
-  followUp('متابعة', Icons.event_repeat);
+  debonding('قلع / جراحة', Icons.content_cut),
+  followUp('مراجعة', Icons.event_repeat);
 
   const AppointmentType(this.label, this.icon);
   final String label;

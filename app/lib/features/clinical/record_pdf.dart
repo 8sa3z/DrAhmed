@@ -96,7 +96,6 @@ class RecordPdf {
           kv('العمر والجنس', '${p.age != null ? '${p.age} سنة' : '—'} · ${p.gender.label}'),
           kv('الهاتف', p.phone),
           if ((p.medicalNotes ?? '').isNotEmpty) kv('ملاحظات طبية', p.medicalNotes!),
-          kv('نوع التقويم', '${p.applianceType?.label ?? '—'} · الفك: ${p.jaw?.label ?? '—'}'),
           kv('بدء العلاج', p.treatmentStartDate == null ? '—' : Fmt.date(p.treatmentStartDate!)),
           kv('المرحلة الحالية', '${TreatmentStage.label(p.stage)} (${(p.progress * 100).round()}%)'),
           kv('عدد الجلسات', '${asc.length}'),

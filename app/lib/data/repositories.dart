@@ -260,8 +260,8 @@ class PatientBilling {
 final patientBillingProvider = FutureProvider.autoDispose.family<PatientBilling, String>((ref, pid) async {
   ref.watch(paymentsTickProvider);
   final profile = await ref.watch(currentProfileProvider.future);
-  if (profile == null || !profile.isDoctor) {
-    // الكادر: نافذة الأقساط من الخادم + الدفعات المسموحة (آخر دفعة ودفعات اليوم)
+  if (profile == null || profile.isAssistant) {
+    // المساعد: نافذة الأقساط من الخادم + الدفعات المسموحة (آخر دفعة ودفعات اليوم)
     final r = await Future.wait(<Future<dynamic>>[
       supa.rpc('patient_installments_window', params: {'p_patient_id': pid}),
       supa.from('payment_details').select().eq('patient_id', pid).order('receipt_no', ascending: false),

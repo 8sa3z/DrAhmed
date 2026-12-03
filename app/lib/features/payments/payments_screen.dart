@@ -222,7 +222,7 @@ class _OverdueList extends ConsumerWidget {
                       ),
                       title: Text(p.fullName),
                       subtitle: Text(
-                        '${p.overdueCount} ${p.overdueCount == 1 ? 'قسط متأخر' : 'أقساط متأخرة'} · المتأخر ${Fmt.iqd(p.overdueAmount)}${profile.isDoctor ? ' · المتبقي ${Fmt.iqd(p.remaining)}' : ''}',
+                        '${p.overdueCount} ${p.overdueCount == 1 ? 'قسط متأخر' : 'أقساط متأخرة'} · المتأخر ${Fmt.iqd(p.overdueAmount)}${!profile.isAssistant ? ' · المتبقي ${Fmt.iqd(p.remaining)}' : ''}',
                       ),
                       trailing: profile.canSendWhatsApp
                           ? IconButton(

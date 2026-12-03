@@ -13,7 +13,7 @@ extension Permissions on Profile {
   bool get canEditClinical => isDoctor || isAssistant;
   bool get canCancelPayments => isDoctor;
   bool get canDeletePatients => isDoctor;
-  bool get canViewFinancialTotals => isDoctor;
+  bool get canViewFinancialTotals => isDoctor || isSecretary;
   bool get canManageUsers => isDoctor;
   bool get canViewAudit => isDoctor;
   bool get canEditSettings => isDoctor;

@@ -42,7 +42,7 @@ const _fieldLabels = {
   'gender': 'الجنس',
   'address': 'العنوان',
   'medical_notes': 'ملاحظات طبية',
-  'appliance_type': 'نوع التقويم',
+  'appliance_type': 'نوع العلاج',
   'jaw': 'الفك',
   'stage': 'المرحلة',
   'expected_duration_months': 'المدة المتوقعة',

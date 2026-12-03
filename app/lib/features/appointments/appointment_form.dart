@@ -44,7 +44,7 @@ class _AppointmentFormDialogState extends ConsumerState<AppointmentFormDialog> {
   late DateTime _date;
   late TimeOfDay _time;
   int _minutes = 30;
-  AppointmentType _type = AppointmentType.adjustment;
+  AppointmentType _type = AppointmentType.bonding;
   final _notes = TextEditingController();
   bool _busy = false;
   String? _error;
@@ -192,7 +192,7 @@ class _AppointmentFormDialogState extends ConsumerState<AppointmentFormDialog> {
                 maxLines: 2,
                 decoration: InputDecoration(
                   labelText: 'ملاحظات',
-                  hintText: _type == AppointmentType.emergency ? 'مثال: سلك مكسور / براكت طايح' : null,
+                  hintText: _type == AppointmentType.emergency ? 'مثال: ألم شديد / حشوة طايحة / تورم' : null,
                 ),
               ),
               if (_error != null) ...[

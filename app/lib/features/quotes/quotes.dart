@@ -77,7 +77,7 @@ final quotesProvider = FutureProvider.autoDispose.family<List<TreatmentQuote>, S
 const consentText =
     'أقرّ أنا الموقّع أدناه بأن الطبيب شرح لي خطة العلاج المقترحة ومدتها التقريبية وكلفتها وطريقة الدفع، '
     'وأن مدة العلاج تقديرية وقد تتغير حسب استجابة الأسنان والتزام المريض بالمواعيد والتعليمات '
-    '(تنظيف الأسنان، المطاط، تجنب الأطعمة الصلبة). وأوافق على بدء العلاج وعلى الالتزام بمواعيد الأقساط المتفق عليها.';
+    '(تنظيف الأسنان والمراجعة بالموعد). وأوافق على بدء العلاج وعلى الالتزام بمواعيد الأقساط المتفق عليها.';
 
 class QuotePdf {
   static Future<Uint8List> build(Patient p, TreatmentQuote q) async {
@@ -129,8 +129,9 @@ class QuotePdf {
             pw.SizedBox(height: 10),
             w('تفاصيل العلاج', pw.TextStyle(font: PdfKit.heading, fontSize: 13, color: PdfKit.gold)),
             pw.SizedBox(height: 4),
-            if (q.appliance != null) row('نوع التقويم', q.appliance!),
-            if (q.jaw != null) row('الفك', q.jaw!),
+            // حقل appliance يحمل قائمة الإجراءات (سطر لكل إجراء)
+            if (q.appliance != null)
+              for (final l in q.appliance!.split('\n')) row('•', l),
             if (q.durationMonths != null) row('المدة التقريبية', '${q.durationMonths} شهر'),
             pw.SizedBox(height: 10),
             w('الكلفة وطريقة الدفع', pw.TextStyle(font: PdfKit.heading, fontSize: 13, color: PdfKit.gold)),
@@ -277,12 +278,40 @@ class _QuoteForm extends StatefulWidget {
 }
 
 class _QuoteFormState extends State<_QuoteForm> {
-  late ApplianceType? _appliance = widget.patient.applianceType ?? ApplianceType.metal;
-  late JawType? _jaw = widget.patient.jaw ?? JawType.both;
-  late final _months = TextEditingController(text: '${widget.patient.expectedDurationMonths ?? 18}');
+  String? _procedures;
   final _total = TextEditingController();
   final _down = TextEditingController();
-  final _count = TextEditingController(text: '12');
+  final _count = TextEditingController(text: '0');
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPlan();
+  }
+
+  /// يعبي الإجراءات والكلفة من خطة علاج المريض
+  Future<void> _loadPlan() async {
+    try {
+      final rows = await supa
+          .from('treatment_items')
+          .select('name, tooth, price')
+          .eq('patient_id', widget.patient.id)
+          .neq('status', 'cancelled')
+          .order('created_at');
+      if (!mounted || rows.isEmpty) return;
+      var sum = 0;
+      final lines = <String>[];
+      for (final r in rows) {
+        final price = (r['price'] as num).toInt();
+        sum += price;
+        lines.add('${r['name']}${r['tooth'] == null ? '' : ' — سن ${r['tooth']}'} · ${Fmt.iqd(price)}');
+      }
+      setState(() {
+        _procedures = lines.join('\n');
+        if (_total.text.isEmpty) _total.text = '$sum';
+      });
+    } catch (_) {}
+  }
   final _notes = TextEditingController();
   bool _busy = false;
   String? _error;
@@ -303,9 +332,7 @@ class _QuoteFormState extends State<_QuoteForm> {
           .from('treatment_quotes')
           .insert({
             'patient_id': widget.patient.id,
-            'appliance': _appliance?.label,
-            'jaw': _jaw?.label,
-            'duration_months': int.tryParse(Fmt.toWesternDigits(_months.text)),
+            'appliance': _procedures,
             'total_cost': total,
             'down_payment': count == 0 ? total : down,
             'installments_count': count,
@@ -335,34 +362,19 @@ class _QuoteFormState extends State<_QuoteForm> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: DropdownButtonFormField<ApplianceType>(
-                      initialValue: _appliance,
-                      decoration: const InputDecoration(labelText: 'نوع التقويم'),
-                      items: [for (final a in ApplianceType.values) DropdownMenuItem(value: a, child: Text(a.label))],
-                      onChanged: (v) => setState(() => _appliance = v),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: DropdownButtonFormField<JawType>(
-                      initialValue: _jaw,
-                      decoration: const InputDecoration(labelText: 'الفك'),
-                      items: [for (final j in JawType.values) DropdownMenuItem(value: j, child: Text(j.label))],
-                      onChanged: (v) => setState(() => _jaw = v),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _months,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'المدة التقريبية', suffixText: 'شهر'),
-              ),
-              const SizedBox(height: 12),
+              if (_procedures != null) ...[
+                Text('الإجراءات (من خطة العلاج)', style: t.textTheme.labelLarge),
+                const SizedBox(height: 4),
+                Text(_procedures!, style: t.textTheme.bodySmall),
+                const SizedBox(height: 12),
+              ] else ...[
+                Text(
+                  'ضيف الإجراءات بتبويب «خطة العلاج» حتى تنكتب هنا وحدها، أو اكتب الكلفة يدوياً.',
+                  style: t.textTheme.bodySmall,
+                ),
+                const SizedBox(height: 12),
+              ],
+
               TextField(
                 controller: _total,
                 keyboardType: TextInputType.number,
@@ -483,7 +495,7 @@ class _SignDialogState extends State<_SignDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                '${widget.quote.appliance ?? ''} · ${Fmt.iqd(widget.quote.totalCost)}'
+                'عرض سعر · ${Fmt.iqd(widget.quote.totalCost)}'
                 '${widget.quote.installmentsCount > 0 ? ' · ${widget.quote.installmentsCount} قسط' : ''}',
                 style: t.textTheme.titleSmall,
               ),
@@ -558,7 +570,7 @@ class QuotesSection extends ConsumerWidget {
                           color: q.isSigned ? AppColors.success : AppColors.warning,
                         ),
                       ),
-                      title: Text('${q.appliance ?? 'خطة علاج'} · ${Fmt.iqd(q.totalCost)}'),
+                      title: Text('عرض سعر · ${Fmt.iqd(q.totalCost)}'),
                       subtitle: Text(
                         '${Fmt.date(q.createdAt)} · ${q.isSigned ? 'موقّعة من ${q.signerName ?? ''}' : 'غير موقّعة'}',
                       ),

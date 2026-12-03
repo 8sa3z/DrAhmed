@@ -20,6 +20,7 @@ import '../features/payments/payments_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/stats/stats_screen.dart';
 import '../features/settings/stages_screen.dart';
+import '../features/treatment/treatment.dart';
 import '../models/models.dart';
 import '../widgets/app_shell.dart';
 import 'providers.dart';
@@ -176,6 +177,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: 'stages',
                 redirect: (_, _) => _roleOnly(ref, {StaffRole.doctor}),
                 builder: (_, _) => const StagesScreen(),
+              ),
+              GoRoute(
+                path: 'prices',
+                redirect: (_, _) => _roleOnly(ref, {StaffRole.doctor}),
+                builder: (_, _) => const PriceListScreen(),
               ),
             ],
           ),

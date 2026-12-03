@@ -35,11 +35,7 @@ class _PatientFormScreenState extends ConsumerState<PatientFormScreen> {
     'أخرى',
   ];
   final _medical = TextEditingController();
-  final _duration = TextEditingController();
   Gender? _gender;
-  ApplianceType? _appliance;
-  JawType? _jaw;
-  DateTime? _startDate;
   int _stage = TreatmentStage.firstId;
   bool _loaded = false;
   bool _busy = false;
@@ -54,11 +50,7 @@ class _PatientFormScreenState extends ConsumerState<PatientFormScreen> {
     _address.text = p.address ?? '';
     _source = p.referralSource;
     _medical.text = p.medicalNotes ?? '';
-    _duration.text = p.expectedDurationMonths?.toString() ?? '';
     _gender = p.gender;
-    _appliance = p.applianceType;
-    _jaw = p.jaw;
-    _startDate = p.treatmentStartDate;
     _stage = p.stage;
     _loaded = true;
   }
@@ -91,10 +83,6 @@ class _PatientFormScreenState extends ConsumerState<PatientFormScreen> {
       'address': _address.text.trim().isEmpty ? null : _address.text.trim(),
       'referral_source': _source,
       'medical_notes': _medical.text.trim().isEmpty ? null : _medical.text.trim(),
-      'appliance_type': _appliance?.name,
-      'jaw': _jaw?.name,
-      'expected_duration_months': int.tryParse(Fmt.toWesternDigits(_duration.text.trim())),
-      'treatment_start_date': _startDate == null ? null : Fmt.dbDate(_startDate!),
       'stage': _stage,
     };
     try {
@@ -133,7 +121,6 @@ class _PatientFormScreenState extends ConsumerState<PatientFormScreen> {
   }
 
   Widget _buildForm(BuildContext context) {
-    final t = Theme.of(context);
     final minor = (_ageValue ?? 99) < 18;
     final digitsOnly = [FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩]'))];
     final phoneChars = [FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩+\s-]'))];
@@ -254,76 +241,11 @@ class _PatientFormScreenState extends ConsumerState<PatientFormScreen> {
                   ),
                   const SizedBox(height: 16),
                   SectionCard(
-                    title: 'بيانات العلاج',
+                    title: 'حالة المريض',
                     icon: Icons.medical_services_outlined,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text('نوع التقويم', style: t.textTheme.labelLarge),
-                        const SizedBox(height: 6),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            for (final a in ApplianceType.values)
-                              ChoiceChip(
-                                label: Text(a.label),
-                                selected: _appliance == a,
-                                onSelected: (s) => setState(() => _appliance = s ? a : null),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-                        Text('الفك', style: t.textTheme.labelLarge),
-                        const SizedBox(height: 6),
-                        Wrap(
-                          spacing: 8,
-                          children: [
-                            for (final j in JawType.values)
-                              ChoiceChip(
-                                label: Text(j.label),
-                                selected: _jaw == j,
-                                onSelected: (s) => setState(() => _jaw = s ? j : null),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TextFormField(
-                                controller: _duration,
-                                keyboardType: TextInputType.number,
-                                inputFormatters: digitsOnly,
-                                decoration: const InputDecoration(labelText: 'المدة المتوقعة', suffixText: 'شهر'),
-                                validator: (v) {
-                                  if ((v ?? '').isEmpty) return null;
-                                  final d = int.tryParse(Fmt.toWesternDigits(v!));
-                                  return d == null || d < 1 || d > 120 ? 'غير صالح' : null;
-                                },
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-                                onPressed: () async {
-                                  final d = await showDatePicker(
-                                    context: context,
-                                    initialDate: _startDate ?? Baghdad.today(),
-                                    firstDate: DateTime(2010),
-                                    lastDate: Baghdad.today().add(const Duration(days: 365)),
-                                    helpText: 'تاريخ بدء العلاج',
-                                  );
-                                  if (d != null) setState(() => _startDate = DateTime.utc(d.year, d.month, d.day));
-                                },
-                                icon: const Icon(Icons.event),
-                                label: Text(_startDate == null ? 'تاريخ البدء' : Fmt.date(_startDate!)),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
                         DropdownButtonFormField<int>(
                           initialValue: _stage,
                           decoration: const InputDecoration(labelText: 'مرحلة العلاج'),

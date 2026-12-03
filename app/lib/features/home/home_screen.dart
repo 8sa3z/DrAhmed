@@ -128,7 +128,7 @@ class HomeScreen extends ConsumerWidget {
                   SectionCard(
                     title: 'مواعيد اليوم',
                     icon: Icons.today,
-                    trailing: TextButton(onPressed: () => context.go('/appointments'), child: const Text('التقويم')),
+                    trailing: TextButton(onPressed: () => context.go('/appointments'), child: const Text('كل المواعيد')),
                     child: today.when(
                       loading: () => const LoadingView(),
                       error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(appointmentsInRangeProvider)),

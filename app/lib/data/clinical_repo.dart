@@ -67,7 +67,7 @@ class ClinicalRepo {
     required List<ToothEvent> teeth,
     DateTime? nextAppointment,
     int nextMinutes = 30,
-    AppointmentType nextType = AppointmentType.adjustment,
+    AppointmentType nextType = AppointmentType.bonding,
   }) async {
     final payload = {
       'id': ?id,

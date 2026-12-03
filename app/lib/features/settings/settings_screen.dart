@@ -206,6 +206,16 @@ class SettingsScreen extends ConsumerWidget {
                       onTap: () => context.go('/settings/stages'),
                     ),
                   ),
+                  const SizedBox(height: 12),
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.price_change_outlined),
+                      title: const Text('قائمة الأسعار'),
+                      subtitle: const Text('سعر الحشوة، العصب، القلع، التنظيف وباقي الإجراءات'),
+                      trailing: const Icon(Icons.chevron_left),
+                      onTap: () => context.go('/settings/prices'),
+                    ),
+                  ),
                 ],
                 if (profile.canEditSettings) ...[
                   const SizedBox(height: 12),

@@ -5,6 +5,20 @@ import '../core/theme.dart';
 
 /// حالات السن على مخطط الأسنان — لكل حالة لون ورمز مختلف
 enum ToothStatus {
+  healthy('healthy', 'سليم', '✓', Color(0xFF2E7D4F), Icons.check_circle_outline),
+  caries('caries', 'تسوس', 'C', Color(0xFFC0392B), Icons.coronavirus_outlined),
+  filling('filling', 'حشوة', 'F', Color(0xFF2F8FB5), Icons.square_rounded),
+  rootCanal('root_canal', 'علاج عصب', 'RC', Color(0xFF8474A1), Icons.linear_scale),
+  crown('crown', 'تاج (كراون)', 'Cr', Color(0xFFB7791F), Icons.workspace_premium_outlined),
+  bridge('bridge', 'جسر', 'Br', Color(0xFF8C6A2A), Icons.straighten),
+  implant('implant', 'زرعة', 'I', Color(0xFF055B5C), Icons.hardware_outlined),
+  veneer('veneer', 'فينير', 'V', Color(0xFFCC7FB0), Icons.auto_awesome_outlined),
+  needsExtraction('needs_extraction', 'يحتاج قلع', '!', Color(0xFFD35400), Icons.report_gmailerrorred),
+  extracted('extracted', 'مقلوع', '✕', Color(0xFF5B2C2C), Icons.close),
+  missing('missing', 'مفقود', '∅', Color(0xFF6B6F76), Icons.block),
+  unerupted('unerupted', 'غير بازغ', '↓', Color(0xFF6A4FB3), Icons.south),
+  note('note', 'ملاحظة', '•', AppColors.info, Icons.sticky_note_2_outlined),
+  // حالات قديمة (تقويم) — تنقرا بس ما تنعرض للاختيار
   bracketBonded('bracket_bonded', 'براكت مركب', 'B', Color(0xFF2E7D4F), Icons.crop_square),
   bracketDebonded('bracket_debonded', 'براكت طايح', '!', Color(0xFFC0392B), Icons.report_gmailerrorred),
   bracketReplaced('bracket_replaced', 'براكت مستبدل', 'R', Color(0xFF0E7490), Icons.autorenew),
@@ -12,11 +26,7 @@ enum ToothStatus {
   bracketRemoved('bracket_removed', 'براكت مشال', '−', Color(0xFF7A7F87), Icons.indeterminate_check_box_outlined),
   band('band', 'حلقة (Band)', 'O', Color(0xFF8C6A2A), Icons.radio_button_unchecked),
   tube('tube', 'أنبوب (Tube)', 'T', Color(0xFFB7791F), Icons.view_stream_outlined),
-  extracted('extracted', 'مقلوع', '✕', Color(0xFF5B2C2C), Icons.close),
-  missing('missing', 'مفقود', '∅', Color(0xFF6B6F76), Icons.block),
-  unerupted('unerupted', 'غير بازغ', '↓', Color(0xFF6A4FB3), Icons.south),
-  extractedOrtho('extracted_ortho', 'مقلوع لغرض التقويم', '✕', Color(0xFF8E44AD), Icons.cancel_outlined),
-  note('note', 'ملاحظة', '•', AppColors.info, Icons.sticky_note_2_outlined);
+  extractedOrtho('extracted_ortho', 'مقلوع', '✕', Color(0xFF5B2C2C), Icons.cancel_outlined);
 
   const ToothStatus(this.db, this.label, this.symbol, this.color, this.icon);
   final String db;
@@ -31,7 +41,10 @@ enum ToothStatus {
   bool get isAbsent => this == extracted || this == missing || this == extractedOrtho || this == unerupted;
 
   /// حالات تُسجل كتغيير على السن (كل شيء عدا الملاحظة)
-  static List<ToothStatus> get changes => values.where((e) => e != note).toList();
+  static List<ToothStatus> get changes => current.where((e) => e != note).toList();
+
+  /// الحالات المستعملة بطب الأسنان العام
+  static List<ToothStatus> get current => values.sublist(0, note.index + 1);
 }
 
 enum Dentition {

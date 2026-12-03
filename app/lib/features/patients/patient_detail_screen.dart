@@ -16,6 +16,7 @@ import '../media/media_tab.dart';
 import '../portal/portal_screen.dart';
 import '../quotes/quotes.dart';
 import '../payments/patient_billing_tab.dart';
+import '../treatment/treatment.dart';
 
 class PatientDetailScreen extends ConsumerWidget {
   const PatientDetailScreen({super.key, required this.patientId, this.initialTab = 0});
@@ -33,7 +34,7 @@ class PatientDetailScreen extends ConsumerWidget {
         body: ErrorView(error: e, onRetry: () => ref.invalidate(patientProvider(patientId))),
       ),
       data: (p) => DefaultTabController(
-        length: 5,
+        length: 6,
         initialIndex: initialTab.clamp(0, 4),
         child: Scaffold(
           appBar: AppBar(
@@ -95,6 +96,7 @@ class PatientDetailScreen extends ConsumerWidget {
               tabAlignment: TabAlignment.center,
               tabs: [
                 Tab(text: 'الملف', icon: Icon(Icons.person_outline)),
+                Tab(text: 'خطة العلاج', icon: Icon(Icons.medical_services_outlined)),
                 Tab(text: 'السجل السريري', icon: Icon(Icons.assignment_outlined)),
                 Tab(text: 'الصور والأشعة', icon: Icon(Icons.photo_library_outlined)),
                 Tab(text: 'المواعيد', icon: Icon(Icons.event_outlined)),
@@ -105,6 +107,7 @@ class PatientDetailScreen extends ConsumerWidget {
           body: TabBarView(
             children: [
               _InfoTab(patient: p),
+              TreatmentTab(patient: p),
               ClinicalTab(patient: p),
               MediaTab(patient: p),
               _AppointmentsTab(patient: p),
@@ -297,22 +300,6 @@ class _InfoTab extends ConsumerWidget {
                     if (p.guardianPhone != null)
                       InfoRow(label: 'ولي الأمر', value: p.guardianPhone!, icon: Icons.family_restroom),
                     InfoRow(label: 'العنوان', value: p.address ?? '—', icon: Icons.place_outlined),
-                    InfoRow(
-                      label: 'نوع التقويم',
-                      value: p.applianceType?.label ?? '—',
-                      icon: Icons.medical_services_outlined,
-                    ),
-                    InfoRow(label: 'الفك', value: p.jaw?.label ?? '—', icon: Icons.unfold_more),
-                    InfoRow(
-                      label: 'المدة المتوقعة',
-                      value: p.expectedDurationMonths == null ? '—' : '${p.expectedDurationMonths} شهر',
-                      icon: Icons.hourglass_bottom,
-                    ),
-                    InfoRow(
-                      label: 'تاريخ البدء',
-                      value: p.treatmentStartDate == null ? '—' : Fmt.date(p.treatmentStartDate!),
-                      icon: Icons.event,
-                    ),
                     InfoRow(
                       label: 'الموعد القادم',
                       value: p.nextAppointmentAt == null

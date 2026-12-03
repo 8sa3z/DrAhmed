@@ -50,11 +50,11 @@ select record_payment((select id from patients where full_name like 'زينب%')
 select record_payment((select id from patients where full_name like 'زينب%'), 120000, 'zaincash', null, 'ZC-123');
 select pg_temp.expect_error($$select record_payment((select id from patients where full_name like 'زينب%'), 100000, 'card')$$, 'electronic payment without reference');
 select pg_temp.expect_error($$select record_payment((select id from patients where full_name like 'زينب%'), 5000000, 'cash')$$, 'payment exceeds remaining');
--- خصوصية المبالغ: السكرتارية ما تشوف الكلي
-select pg_temp.expect((select total_cost is null and paid is null and remaining is null from patient_financials pf join patients p on p.id = pf.patient_id where p.full_name like 'زينب%'), 'secretary cannot see totals');
+-- DR.AHMED: السكرتارية تشوف الحساب الكامل (تحتاجه للاستلام والديون)
+select pg_temp.expect((select total_cost = 1500000 and paid = 420000 from patient_financials pf join patients p on p.id = pf.patient_id where p.full_name like 'زينب%'), 'secretary sees totals');
 select pg_temp.expect((select payment_state from patient_financials pf join patients p on p.id = pf.patient_id where p.full_name like 'زينب%') = 'overdue', 'secretary still sees payment state');
-select pg_temp.expect((select count(*) from payment_plans) = 0 and (select count(*) from installments) = 0, 'secretary cannot read plans or full schedule');
-select pg_temp.expect((select count(*) from patient_installments_window((select id from patients where full_name like 'زينب%'))) = 3, 'secretary sees previous, current and next installment only');
+select pg_temp.expect((select count(*) from payment_plans) = 1 and (select count(*) from installments) = 11, 'secretary reads plan and full schedule');
+select pg_temp.expect((select count(*) from patient_installments_window((select id from patients where full_name like 'زينب%'))) = 11, 'secretary sees full schedule');
 select pg_temp.expect((select count(*) from patient_installments_window((select id from patients where full_name like 'زينب%')) where is_current) = 1, 'one current installment');
 select pg_temp.expect((select receipt_remaining((select id from payments order by receipt_no limit 1))) = 1200000, 'receipt shows remaining after that payment');
 reset role;
