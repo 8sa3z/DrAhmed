@@ -13,6 +13,7 @@ begin
     select p.oid::regprocedure as sig
       from pg_proc p
      where p.pronamespace = 'public'::regnamespace and p.prokind = 'f'
+       and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e') -- دوال الإضافات (btree_gist) ملك النظام
   loop
     execute format('revoke execute on function %s from public, anon', f.sig);
     execute format('grant execute on function %s to authenticated, service_role', f.sig);
@@ -35,6 +36,7 @@ begin
     select p.oid::regprocedure as sig
       from pg_proc p
      where p.pronamespace = 'public'::regnamespace and p.prokind = 'f'
+       and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e') -- دوال الإضافات (btree_gist) ملك النظام
        and not exists (select 1 from unnest(coalesce(p.proconfig, '{}')) c where c like 'search_path=%')
   loop
     execute format('alter function %s set search_path = public, extensions', f.sig);
