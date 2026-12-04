@@ -464,6 +464,11 @@ class _ClinicInfoCard extends ConsumerWidget {
           InfoRow(label: 'الهاتف', value: phone.isEmpty ? 'غير مضاف' : phone, icon: Icons.call_outlined),
           InfoRow(label: 'العنوان', value: address.isEmpty ? 'غير مضاف' : address, icon: Icons.place_outlined),
           InfoRow(
+            label: 'الدوام',
+            value: ((clinic['hours'] as String?) ?? '').isEmpty ? 'غير مضاف' : clinic['hours'] as String,
+            icon: Icons.schedule,
+          ),
+          InfoRow(
             label: 'تذييل الوصل',
             value: (clinic['receipt_footer'] as String?) ?? '',
             icon: Icons.receipt_long_outlined,
@@ -477,6 +482,7 @@ class _ClinicInfoCard extends ConsumerWidget {
     final phone = TextEditingController(text: (clinic['phone'] as String?) ?? '');
     final address = TextEditingController(text: (clinic['address'] as String?) ?? '');
     final footer = TextEditingController(text: (clinic['receipt_footer'] as String?) ?? '');
+    final hours = TextEditingController(text: (clinic['hours'] as String?) ?? '');
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
@@ -499,11 +505,16 @@ class _ClinicInfoCard extends ConsumerWidget {
               ),
               const SizedBox(height: 10),
               TextField(
+                controller: hours,
+                decoration: const InputDecoration(labelText: 'الدوام', hintText: 'السبت – الخميس · 2:30 – 7:00 مساءً'),
+              ),
+              const SizedBox(height: 10),
+              TextField(
                 controller: footer,
                 decoration: const InputDecoration(labelText: 'جملة بآخر الوصل'),
               ),
               const SizedBox(height: 8),
-              const Text('الرقم والعنوان يطلعون بالوصل المطبوع وبرابط المريض.', style: TextStyle(fontSize: 12)),
+              const Text('الرقم والعنوان يطلعون بالوصل المطبوع، والرقم والعنوان والدوام يطلعون بصفحة المريض.', style: TextStyle(fontSize: 12)),
             ],
           ),
         ),
@@ -517,8 +528,9 @@ class _ClinicInfoCard extends ConsumerWidget {
       'phone': Fmt.toWesternDigits(phone.text.trim()).replaceAll(' ', ''),
       'address': address.text.trim(),
       'receipt_footer': footer.text.trim(),
+      'hours': hours.text.trim(),
     };
-    for (final ctl in [phone, address, footer]) {
+    for (final ctl in [phone, address, footer, hours]) {
       ctl.dispose();
     }
     if (ok != true || !context.mounted) return;

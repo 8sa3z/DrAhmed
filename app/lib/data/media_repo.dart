@@ -48,6 +48,10 @@ String _uuidV4() {
 }
 
 class MediaRepo {
+  /// الطبيب يختار الصورة تطلع للمريض كـ«قبل» أو «بعد»، أو null حتى يخفيها
+  static Future<void> setPortalRole(String mediaId, String? role) =>
+      supa.rpc('set_media_portal_role', params: {'p_media_id': mediaId, 'p_role': role});
+
   static Future<void> upload({
     required String patientId,
     required Uint8List bytes,

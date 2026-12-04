@@ -60,6 +60,22 @@ class MediaThumb extends ConsumerWidget {
                   const Center(
                     child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
                   ),
+                if (media.portalLabel != null)
+                  PositionedDirectional(
+                    top: 5,
+                    start: 5,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                      decoration: BoxDecoration(
+                        color: media.portalRole == 'after' ? const Color(0xFF08979D) : Colors.black54,
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      child: Text(
+                        '${media.portalLabel} · للمريض',
+                        style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ),
                 if (showLabel)
                   PositionedDirectional(
                     start: 0,

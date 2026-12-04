@@ -52,6 +52,7 @@ class PatientMedia {
     this.sizeBytes,
     this.notes,
     this.createdByName,
+    this.portalRole,
   });
 
   final String id;
@@ -70,6 +71,9 @@ class PatientMedia {
   final String? notes;
   final String? createdByName;
 
+  /// تظهر للمريض بصفحته: 'before' / 'after' / null (مخفية)
+  final String? portalRole;
+
   factory PatientMedia.fromJson(Map<String, dynamic> j) => PatientMedia(
     id: j['id'] as String,
     patientId: j['patient_id'] as String,
@@ -86,7 +90,33 @@ class PatientMedia {
     sizeBytes: (j['size_bytes'] as num?)?.toInt(),
     notes: j['notes'] as String?,
     createdByName: j['created_by_name'] as String?,
+    portalRole: j['portal_role'] as String?,
   );
+
+  PatientMedia withPortalRole(String? role) => PatientMedia(
+    id: id,
+    patientId: patientId,
+    kind: kind,
+    stage: stage,
+    takenOn: takenOn,
+    storagePath: storagePath,
+    thumbPath: thumbPath,
+    createdAt: createdAt,
+    sessionId: sessionId,
+    sessionDate: sessionDate,
+    width: width,
+    height: height,
+    sizeBytes: sizeBytes,
+    notes: notes,
+    createdByName: createdByName,
+    portalRole: role,
+  );
+
+  String? get portalLabel => switch (portalRole) {
+    'before' => 'قبل',
+    'after' => 'بعد',
+    _ => null,
+  };
 
   String get sizeLabel {
     final b = sizeBytes ?? 0;

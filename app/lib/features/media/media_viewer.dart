@@ -56,6 +56,34 @@ class _MediaViewerState extends ConsumerState<MediaViewer> {
             ),
           ),
           if (profile.isDoctor)
+            PopupMenuButton<String>(
+              tooltip: 'تظهر للمريض؟',
+              icon: Icon(m.portalRole == null ? Icons.share_outlined : Icons.visibility, color: Colors.white),
+              initialValue: m.portalRole ?? 'none',
+              onSelected: (v) async {
+                final role = v == 'none' ? null : v;
+                final done = await runAction(
+                  context,
+                  () => MediaRepo.setPortalRole(m.id, role),
+                  success: role == null
+                      ? 'الصورة صارت مخفية عن المريض'
+                      : 'الصورة تطلع للمريض كـ«${role == 'before' ? 'قبل' : 'بعد'}»',
+                );
+                if (!done || !mounted) return;
+                ref.read(mediaTickProvider.notifier).bump();
+                setState(() {
+                  _items = [..._items];
+                  _items[_index] = m.withPortalRole(role);
+                });
+              },
+              itemBuilder: (_) => const [
+                PopupMenuItem(enabled: false, child: Text('تظهر للمريض بصفحته؟')),
+                PopupMenuItem(value: 'none', child: Text('لا (مخفية)')),
+                PopupMenuItem(value: 'before', child: Text('نعم، كصورة «قبل»')),
+                PopupMenuItem(value: 'after', child: Text('نعم، كصورة «بعد»')),
+              ],
+            ),
+          if (profile.isDoctor)
             IconButton(
               tooltip: 'حذف',
               icon: const Icon(Icons.delete_outline),
@@ -123,6 +151,14 @@ class _MediaViewerState extends ConsumerState<MediaViewer> {
                     ),
                     if ((m.notes ?? '').isNotEmpty)
                       Padding(padding: const EdgeInsets.only(top: 4), child: Text(m.notes!)),
+                    if (m.portalLabel != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          'تطلع للمريض بصفحته كصورة «${m.portalLabel}»',
+                          style: const TextStyle(color: Color(0xFF6EC6CA)),
+                        ),
+                      ),
                     const SizedBox(height: 4),
                     Text(
                       '${_index + 1} / ${_items.length}',
