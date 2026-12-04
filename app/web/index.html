@@ -125,9 +125,15 @@
     position:absolute; top:-60%; bottom:-60%; width:28%; left:-120%;
     background:linear-gradient(100deg, transparent, rgba(160,235,240,.18), transparent);
     transform:skewX(-18deg); filter:blur(6px);
+    opacity:0; /* مخفي قبل الحركة وبعدها، حتى ما يبقى شريط بالشاشات العريضة */
     animation:beam 1.05s cubic-bezier(.45,0,.2,1) 1.25s forwards;
   }
-  @keyframes beam{ to{ left:190%; } }
+  @keyframes beam{
+    0%{ left:-120%; opacity:0; }
+    15%{ opacity:1; }
+    75%{ opacity:1; }
+    100%{ left:190%; opacity:0; }
+  }
   /* sparkle at end of sweep */
   #logo-intro .spark{
     position:absolute; width:26px; height:26px;

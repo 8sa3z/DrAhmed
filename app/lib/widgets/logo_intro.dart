@@ -19,7 +19,10 @@ class _IntroOverlayState extends State<IntroOverlay> {
   Widget build(BuildContext context) => Stack(
     children: [
       widget.child,
-      if (_show) Positioned.fill(child: LogoIntro(onDone: () => setState(() => _show = false))),
+      if (_show)
+        Positioned.fill(
+          child: LogoIntro(onDone: () => setState(() => _show = false)),
+        ),
     ],
   );
 }
@@ -33,7 +36,8 @@ class LogoIntro extends StatefulWidget {
   State<LogoIntro> createState() => _LogoIntroState();
 }
 
-class _LogoIntroState extends State<LogoIntro> with SingleTickerProviderStateMixin {
+class _LogoIntroState extends State<LogoIntro>
+    with SingleTickerProviderStateMixin {
   static const _totalMs = 4200;
   late final AnimationController _c = AnimationController(
     vsync: this,
@@ -49,7 +53,10 @@ class _LogoIntroState extends State<LogoIntro> with SingleTickerProviderStateMix
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      precacheImage(const AssetImage('assets/images/intro_logo.webp'), context).whenComplete(() {
+      precacheImage(
+        const AssetImage('assets/images/intro_logo.webp'),
+        context,
+      ).whenComplete(() {
         if (!mounted) return;
         final reduce = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
         if (reduce) {
@@ -151,7 +158,11 @@ class _LogoIntroState extends State<LogoIntro> with SingleTickerProviderStateMix
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       gradient: RadialGradient(
-                                        colors: [Color(0x8C2F9AA0), Color(0x406A6A96), Color(0x002F9AA0)],
+                                        colors: [
+                                          Color(0x8C2F9AA0),
+                                          Color(0x406A6A96),
+                                          Color(0x002F9AA0),
+                                        ],
                                         stops: [0, .4, .68],
                                       ),
                                     ),
@@ -169,33 +180,51 @@ class _LogoIntroState extends State<LogoIntro> with SingleTickerProviderStateMix
                                     child: DecoratedBox(
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
-                                        border: Border.all(color: const Color(0xB378D2D7), width: 2),
+                                        border: Border.all(
+                                          color: const Color(0xB378D2D7),
+                                          width: 2,
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ),
                               ),
-                            // شعاع عريض يعبر الخلفية
-                            Positioned(
-                              left: stage * (-1.2 + 3.1 * beam),
-                              top: -stage * .6,
-                              width: stage * .28,
-                              height: stage * 2.2,
-                              child: Transform(
-                                transform: Matrix4.skewX(-18 * math.pi / 180),
-                                alignment: Alignment.center,
-                                child: ImageFiltered(
-                                  imageFilter: ui.ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-                                  child: const DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        colors: [Color(0x00A0EBF0), Color(0x2EA0EBF0), Color(0x00A0EBF0)],
+                            // شعاع عريض يعبر الخلفية: يظهر وقت الحركة بس ويختفي بآخرها
+                            if (beam > 0 && beam < 1)
+                              Positioned(
+                                left: stage * (-1.2 + 3.1 * beam),
+                                top: -stage * .6,
+                                width: stage * .28,
+                                height: stage * 2.2,
+                                child: Opacity(
+                                  opacity: beam < .15
+                                      ? beam / .15
+                                      : (beam > .75 ? (1 - beam) / .25 : 1),
+                                  child: Transform(
+                                    transform: Matrix4.skewX(
+                                      -18 * math.pi / 180,
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: ImageFiltered(
+                                      imageFilter: ui.ImageFilter.blur(
+                                        sigmaX: 6,
+                                        sigmaY: 6,
+                                      ),
+                                      child: const DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          gradient: LinearGradient(
+                                            colors: [
+                                              Color(0x00A0EBF0),
+                                              Color(0x2EA0EBF0),
+                                              Color(0x00A0EBF0),
+                                            ],
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
                             // الشعار + اللمعة المقصوصة على شكله
                             Positioned.fill(
                               child: Opacity(
@@ -212,9 +241,22 @@ class _LogoIntroState extends State<LogoIntro> with SingleTickerProviderStateMix
                                       child: Stack(
                                         fit: StackFit.expand,
                                         children: [
-                                          Image.asset('assets/images/intro_logo.webp', fit: BoxFit.contain),
-                                          if (sweep1 > 0 && sweep1 < 1) _Shine(t: sweep1, width: .45, strong: true),
-                                          if (sweep2 > 0 && sweep2 < 1) _Shine(t: sweep2, width: .22, strong: false),
+                                          Image.asset(
+                                            'assets/images/intro_logo.webp',
+                                            fit: BoxFit.contain,
+                                          ),
+                                          if (sweep1 > 0 && sweep1 < 1)
+                                            _Shine(
+                                              t: sweep1,
+                                              width: .45,
+                                              strong: true,
+                                            ),
+                                          if (sweep2 > 0 && sweep2 < 1)
+                                            _Shine(
+                                              t: sweep2,
+                                              width: .22,
+                                              strong: false,
+                                            ),
                                         ],
                                       ),
                                     ),
@@ -248,12 +290,22 @@ class _LogoIntroState extends State<LogoIntro> with SingleTickerProviderStateMix
                                     softWrap: false,
                                     style: TextStyle(
                                       fontFamily: 'Zain',
-                                      fontVariations: const [FontVariation('wght', 700)],
-                                      fontSize: (size.width * .06).clamp(20.0, 26.0),
+                                      fontVariations: const [
+                                        FontVariation('wght', 700),
+                                      ],
+                                      fontSize: (size.width * .06).clamp(
+                                        20.0,
+                                        26.0,
+                                      ),
                                       height: 1.4,
                                       color: const Color(0xFFE6F6F6),
                                       decoration: TextDecoration.none,
-                                      shadows: const [Shadow(color: Color(0x992F9AA0), blurRadius: 14)],
+                                      shadows: const [
+                                        Shadow(
+                                          color: Color(0x992F9AA0),
+                                          blurRadius: 14,
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ),
@@ -367,7 +419,9 @@ class _Spark extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(2),
-        boxShadow: const [BoxShadow(color: Color(0xE6FFFFFF), blurRadius: 10, spreadRadius: 2)],
+        boxShadow: const [
+          BoxShadow(color: Color(0xE6FFFFFF), blurRadius: 10, spreadRadius: 2),
+        ],
       ),
     );
     return Opacity(
@@ -376,7 +430,10 @@ class _Spark extends StatelessWidget {
         angle: angle,
         child: Transform.scale(
           scale: scale,
-          child: Stack(alignment: Alignment.center, children: [bar(26, 3), bar(3, 26)]),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [bar(26, 3), bar(3, 26)],
+          ),
         ),
       ),
     );
