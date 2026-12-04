@@ -12,6 +12,7 @@ import '../../widgets/app_shell.dart';
 import '../../widgets/common.dart';
 import '../appointments/appointment_form.dart';
 import '../appointments/appointment_widgets.dart';
+import 'mottos.dart';
 
 final _followUpCountsProvider = FutureProvider.autoDispose<(int, int)>((ref) async {
   final all = await ref.watch(patientsProvider(const PatientFilter()).future);
@@ -74,10 +75,27 @@ class HomeScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _WelcomeBanner(
-                    greeting: '${_greeting()}، ${profile.fullName}',
-                    subtitle: '${Fmt.dateLong(Baghdad.today())} · ${profile.role.label}',
-                  ),
+                  if (profile.isDoctor)
+                    _WelcomeBanner(
+                      greeting: '${_greeting()}، ${profile.fullName}',
+                      motto: ref.watch(todayMottoProvider(MottoAudience.doctor)).value,
+                      subtitle: '${Fmt.dateLong(Baghdad.today())} · ${profile.role.label}',
+                      onEdit: () => context.go('/settings/mottos'),
+                    )
+                  else
+                    Builder(
+                      builder: (context) {
+                        // للكادر: الجملة نفسها هي التحية «صباح/مساء الخير… الجملة»
+                        final m = ref.watch(todayMottoProvider(MottoAudience.staff)).value;
+                        return _WelcomeBanner(
+                          greeting: m == null ? '${_greeting()}، ${profile.fullName}' : '${_greeting()}…',
+                          motto: m,
+                          subtitle: m == null
+                              ? '${Fmt.dateLong(Baghdad.today())} · ${profile.role.label}'
+                              : '${profile.fullName} · ${profile.role.label} · ${Fmt.dateLong(Baghdad.today())}',
+                        );
+                      },
+                    ),
                   const SizedBox(height: 16),
                   ResponsiveGrid(
                     minItemWidth: 160,
@@ -192,15 +210,18 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-/// لافتة ترحيب بهوية الشعار (فحمي متدرج + ذهبي) مع الشعار كعلامة مائية
+/// لافتة ترحيب بهوية الشعار، وتحت التحية جملة اليوم بخط الإنترو
 class _WelcomeBanner extends StatelessWidget {
-  const _WelcomeBanner({required this.greeting, required this.subtitle});
+  const _WelcomeBanner({required this.greeting, required this.subtitle, this.motto, this.onEdit});
   final String greeting;
   final String subtitle;
+  final String? motto;
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context);
+    final m = motto == null ? null : splitMotto(motto!);
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
       child: Container(
@@ -214,23 +235,75 @@ class _WelcomeBanner extends StatelessWidget {
         child: Stack(
           children: [
             PositionedDirectional(
-              end: -28,
-              top: -28,
-              bottom: -28,
+              end: -56,
+              top: -20,
+              bottom: -20,
               child: Opacity(
-                opacity: 0.16,
-                child: Image.asset('assets/images/logo.png', width: 170, fit: BoxFit.contain),
+                opacity: 0.09,
+                child: Image.asset('assets/images/logo.png', width: 150, fit: BoxFit.contain),
               ),
             ),
             PositionedDirectional(start: 0, top: 0, bottom: 0, child: Container(width: 4, color: AppColors.gold)),
+            if (onEdit != null)
+              PositionedDirectional(
+                end: 10,
+                top: 10,
+                child: Material(
+                  color: AppColors.lilac.withValues(alpha: 0.16),
+                  shape: const CircleBorder(),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: onEdit,
+                    child: const Tooltip(
+                      message: 'تعديل الجمل',
+                      child: Padding(
+                        padding: EdgeInsets.all(7),
+                        child: Icon(Icons.edit_outlined, size: 16, color: AppColors.lilac),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(22, 20, 120, 20),
+              padding: EdgeInsetsDirectional.fromSTEB(22, 18, onEdit != null ? 52 : 40, 18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(greeting, style: t.textTheme.headlineSmall?.copyWith(color: AppColors.goldBright, fontSize: 22)),
-                  const SizedBox(height: 6),
-                  Text(subtitle, style: TextStyle(color: Colors.white.withValues(alpha: 0.82), fontSize: 14)),
+                  Text(greeting, style: t.textTheme.headlineSmall?.copyWith(color: AppColors.goldBright, fontSize: 20)),
+                  if (m != null) ...[
+                    const SizedBox(height: 6),
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          if (onEdit != null)
+                            const TextSpan(
+                              text: '❝ ',
+                              style: TextStyle(color: AppColors.goldLight, fontSize: 22),
+                            ),
+                          TextSpan(text: m.text),
+                        ],
+                      ),
+                      style: const TextStyle(
+                        fontFamily: 'Zain',
+                        fontVariations: [FontVariation('wght', 700)],
+                        fontWeight: FontWeight.w700,
+                        fontSize: 23,
+                        height: 1.4,
+                        color: Colors.white,
+                        shadows: [Shadow(color: Color(0x596EC6CA), blurRadius: 14)],
+                      ),
+                    ),
+                    if (m.signature != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          '— ${m.signature}',
+                          style: const TextStyle(color: AppColors.goldLight, fontSize: 13.5, fontWeight: FontWeight.w500),
+                        ),
+                      ),
+                  ],
+                  const SizedBox(height: 8),
+                  Text(subtitle, style: TextStyle(color: Colors.white.withValues(alpha: 0.82), fontSize: 13)),
                 ],
               ),
             ),

@@ -216,6 +216,16 @@ class SettingsScreen extends ConsumerWidget {
                       onTap: () => context.go('/settings/prices'),
                     ),
                   ),
+                  const SizedBox(height: 12),
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.format_quote),
+                      title: const Text('جمل الواجهة'),
+                      subtitle: const Text('جملة اليوم للطبيب، وتحية اليوم للسكرتير والمساعد'),
+                      trailing: const Icon(Icons.chevron_left),
+                      onTap: () => context.go('/settings/mottos'),
+                    ),
+                  ),
                 ],
                 if (profile.canEditSettings) ...[
                   const SizedBox(height: 12),
