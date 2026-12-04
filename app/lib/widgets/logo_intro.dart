@@ -249,7 +249,6 @@ class _LogoIntroState extends State<LogoIntro> with SingleTickerProviderStateMix
                                     style: TextStyle(
                                       fontFamily: 'Zain',
                                       fontVariations: const [FontVariation('wght', 700)],
-                                      fontWeight: FontWeight.w700,
                                       fontSize: (size.width * .06).clamp(20.0, 26.0),
                                       height: 1.4,
                                       color: const Color(0xFFE6F6F6),

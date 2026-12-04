@@ -278,19 +278,20 @@ class _WelcomeBanner extends StatelessWidget {
                           if (onEdit != null)
                             const TextSpan(
                               text: '❝ ',
-                              style: TextStyle(color: AppColors.goldLight, fontSize: 22),
+                              style: TextStyle(color: AppColors.goldLight, fontSize: 20),
                             ),
                           TextSpan(text: m.text),
                         ],
                       ),
+                      // خط Zain ملف واحد متغير: الوزن من fontVariations فقط
+                      // (fontWeight عريض يخلي التلفون يعرّضه مرة ثانية فيصير ثخين ومتداخل)
                       style: const TextStyle(
                         fontFamily: 'Zain',
-                        fontVariations: [FontVariation('wght', 700)],
-                        fontWeight: FontWeight.w700,
-                        fontSize: 23,
-                        height: 1.4,
+                        fontVariations: [FontVariation('wght', 500)],
+                        fontSize: 22,
+                        height: 1.6,
+                        letterSpacing: 0.2,
                         color: Colors.white,
-                        shadows: [Shadow(color: Color(0x596EC6CA), blurRadius: 14)],
                       ),
                     ),
                     if (m.signature != null)
